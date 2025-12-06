@@ -1,4 +1,5 @@
 import { ApiAttributes, Components, ReservedAttributes } from '../config';
+import { InterpreterService } from '../services/interpreter.service';
 import { Component } from './component';
 import { ContextComponent } from './context';
 
@@ -6,6 +7,11 @@ type KeyMap = { element: HTMLElement; item: unknown };
 
 class ForComponent extends Component {
   private keyMap = new Map<string, KeyMap>();
+
+  constructor(interpreterService: InterpreterService) {
+    super(interpreterService);
+    this.textContent = '';
+  }
 
   protected render(value: string | null): void {
     const foreachArray = this.evaluateExpression(value);
