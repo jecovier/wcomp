@@ -59,6 +59,15 @@ const RESERVED_WORDS = new Set([
   'setInterval',
 ]);
 
+export const defineCustomElement = (
+  name: string,
+  component: CustomElementConstructor
+) => {
+  if (!customElements.get(name)) {
+    customElements.define(name, component);
+  }
+};
+
 export function parseStringToObject(str: string) {
   // First, convert unquoted keys to quoted keys
   let jsonStr = str.replace(/([{,])\s*(\w+)\s*:/g, '$1"$2":');

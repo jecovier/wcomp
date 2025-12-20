@@ -10,6 +10,7 @@ import {
   isExpression,
   isFormControl,
   unwrapExpr,
+  defineCustomElement,
 } from '../utils';
 import { Component } from './component';
 
@@ -271,4 +272,4 @@ export class ElmComponent extends Component {
   }
 }
 
-customElements.define(Components.ELM, ElmComponent);
+defineCustomElement(Components.ELM, ElmComponent);

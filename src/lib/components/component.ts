@@ -81,10 +81,18 @@ export class Component extends HTMLElement {
   }
 
   private captureDefaultContent() {
-    if (this.defaultContent.length > 0) return;
+    if (
+      this.defaultContent.length > 0 &&
+      this.hasAttribute(Attributes.DATA_CONTENT_CAPTURED)
+    ) {
+      return;
+    }
+
     this.defaultContent = Array.from(this.childNodes).map(node =>
       node.cloneNode(true)
     );
+
+    this.setAttribute(Attributes.DATA_CONTENT_CAPTURED, 'true');
   }
 
   protected showDefaultContent() {

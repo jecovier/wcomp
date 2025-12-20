@@ -1,12 +1,12 @@
 import { Components } from '../config';
-import { isExpression } from '../utils';
+import { defineCustomElement, isExpression } from '../utils';
 import { Component } from './component';
 
 class IfComponent extends Component {
   protected render(value: string | null): void {
     if (!value || !isExpression(value)) {
       this.textContent = '';
-      console.error('IfComponent: value is not an expression');
+
       return;
     }
 
@@ -25,4 +25,4 @@ class IfComponent extends Component {
   }
 }
 
-customElements.define(Components.IF, IfComponent);
+defineCustomElement(Components.IF, IfComponent);

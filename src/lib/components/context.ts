@@ -1,5 +1,5 @@
 import { Components, Events } from '../config';
-import { parseStringToObject } from '../utils';
+import { defineCustomElement, parseStringToObject } from '../utils';
 import { Signal } from '../utils/signal';
 
 export class ContextReadyEvent extends CustomEvent<{ isReady: boolean }> {
@@ -55,4 +55,4 @@ export class ContextComponent extends HTMLElement {
   }
 }
 
-customElements.define(Components.CONTEXT, ContextComponent);
+defineCustomElement(Components.CONTEXT, ContextComponent);

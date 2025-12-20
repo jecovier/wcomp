@@ -23,6 +23,8 @@ export const Attributes = {
   VALUE: 'value',
   HIDDEN: 'hidden',
   ONINPUT: 'oninput',
+  DATA_KEY: 'data-key',
+  DATA_CONTENT_CAPTURED: 'data-content-captured',
 };
 
 export const ApiAttributes = {

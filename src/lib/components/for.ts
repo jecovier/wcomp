@@ -1,5 +1,10 @@
-import { ApiAttributes, Components, ReservedAttributes } from '../config';
-import { InterpreterService } from '../services/interpreter.service';
+import {
+  ApiAttributes,
+  Attributes,
+  Components,
+  ReservedAttributes,
+} from '../config';
+import { defineCustomElement } from '../utils';
 import { Component } from './component';
 import { ContextComponent } from './context';
 
@@ -8,16 +13,10 @@ type KeyMap = { element: HTMLElement; item: unknown };
 class ForComponent extends Component {
   private keyMap = new Map<string, KeyMap>();
 
-  constructor(interpreterService: InterpreterService) {
-    super(interpreterService);
-    this.textContent = '';
-  }
-
   protected render(value: string | null): void {
     const foreachArray = this.evaluateExpression(value);
 
     if (!Array.isArray(foreachArray)) {
-      console.log('foreachArray', value);
       console.error('ForComponent: foreachArray is not an array');
       return;
     }
@@ -26,9 +25,10 @@ class ForComponent extends Component {
     const asAttribute =
       this.getAttribute(ReservedAttributes.AS) ?? ApiAttributes.ITEM;
 
-    this._removeChildrenNotInArray(foreachArray, keyAttribute);
     this._addNewChildrenInArray(foreachArray, asAttribute, keyAttribute);
+    this._removeChildrenNotInArray(foreachArray, keyAttribute);
     this._updateChildrenInArray(foreachArray, asAttribute, keyAttribute);
+    this._removeNotContextChildren();
   }
 
   private getItemKey(
@@ -50,11 +50,11 @@ class ForComponent extends Component {
     foreachArray: unknown[],
     keyAttribute: string | null
   ): void {
+    const keysArray = foreachArray.map((item, index) =>
+      this.getItemKey(item, index, keyAttribute)
+    );
     const keysToRemove = Array.from(this.keyMap.keys()).filter(
-      key =>
-        !foreachArray.some(
-          (item, index) => this.getItemKey(item, index, keyAttribute) === key
-        )
+      key => !keysArray.includes(key)
     );
 
     keysToRemove.forEach(key => {
@@ -78,13 +78,14 @@ class ForComponent extends Component {
         return;
       }
 
-      const element = this.createItemElement(
+      const element = this._upsertItemElement(
         item,
         index,
         key,
         asAttribute,
         foreachArray
       );
+
       this.keyMap.set(key, { element, item });
       this.appendChild(element);
     });
@@ -108,14 +109,17 @@ class ForComponent extends Component {
         return;
       }
 
-      this._updateItemElement(
-        element,
+      const contextValue = this._createContextValue(
         currentItem,
         index,
         key,
         asAttribute,
         foreachArray
       );
+
+      const contextElement = this._createContextElement(key, contextValue);
+      this.keyMap.set(key, { element: contextElement, item: currentItem });
+      element.replaceWith(contextElement);
     });
   }
 
@@ -123,49 +127,87 @@ class ForComponent extends Component {
     return JSON.stringify(item);
   }
 
-  private _updateItemElement(
+  private _updateContextElement(
     element: HTMLElement,
-    item: unknown,
-    index: number,
-    key: string,
-    asAttribute: string,
-    foreachArray: unknown[]
+    contextValue: Record<string, unknown>
   ): void {
-    const newElement = this.createItemElement(
-      item,
-      index,
-      key,
-      asAttribute,
-      foreachArray
-    );
-    element.replaceWith(newElement);
-    this.keyMap.set(key, { element: newElement, item });
+    if (!(element instanceof ContextComponent)) {
+      return;
+    }
+
+    element.setContext(contextValue);
   }
-  private createItemElement(
+
+  private _upsertItemElement(
     item: unknown,
     index: number,
     key: string,
     asAttribute: string,
     foreachArray: unknown[]
   ): ContextComponent {
-    const contextElement = document.createElement(
-      Components.CONTEXT
-    ) as ContextComponent;
+    const rehydratedElement = this.querySelector(
+      `${Components.CONTEXT}[${Attributes.DATA_KEY}="${key}"]`
+    ) as HTMLElement;
 
-    contextElement.setContext({
+    const contextValue = this._createContextValue(
+      item,
+      index,
+      key,
+      asAttribute,
+      foreachArray
+    );
+
+    if (rehydratedElement instanceof ContextComponent) {
+      this._updateContextElement(rehydratedElement, contextValue);
+      return rehydratedElement;
+    }
+
+    return this._createContextElement(key, contextValue);
+  }
+
+  private _createContextValue(
+    item: unknown,
+    index: number,
+    key: string,
+    asAttribute: string,
+    foreachArray: unknown[]
+  ): Record<string, unknown> {
+    return {
       [asAttribute]: item,
       [ApiAttributes.KEY]: key,
       [ApiAttributes.ITEM]: item,
       [ApiAttributes.INDEX]: index,
       [ApiAttributes.LENGTH]: foreachArray.length,
       [ApiAttributes.ARRAY]: foreachArray,
-    });
+    };
+  }
 
+  private _createContextElement(
+    key: string,
+    contextValue: Record<string, unknown>
+  ): ContextComponent {
+    const contextElement = document.createElement(
+      Components.CONTEXT
+    ) as ContextComponent;
+
+    contextElement.setContext(contextValue);
     contextElement.append(...this.copyDefaultContent());
-    contextElement.setAttribute('data-key', key);
+    contextElement.setAttribute(Attributes.DATA_KEY, key);
 
     return contextElement;
   }
+
+  private _removeNotContextChildren(): void {
+    if (this.firstChild && !(this.firstChild instanceof ContextComponent)) {
+      this.firstChild.remove();
+    }
+
+    this.childNodes.forEach(child => {
+      if (!(child instanceof ContextComponent)) {
+        child.remove();
+      }
+    });
+  }
 }
 
-customElements.define(Components.FOR, ForComponent);
+defineCustomElement(Components.FOR, ForComponent);

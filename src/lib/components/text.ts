@@ -1,4 +1,5 @@
 import { Components } from '../config';
+import { defineCustomElement } from '../utils';
 import { Component } from './component';
 
 class TextComponent extends Component {
@@ -14,4 +15,4 @@ class TextComponent extends Component {
   }
 }
 
-customElements.define(Components.TEXT, TextComponent);
+defineCustomElement(Components.TEXT, TextComponent);
