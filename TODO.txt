@@ -1,8 +1,12 @@
 TODO:
 =====================================================
-- optimizar el for para que no reescriba todos los elementos del arreglo si no
-solo aquellos que han cambiado, usando el key
-- revisar el plan de optimizacion
+- el for muestra el contenido fallido mientras se carga la
+info, deberiamos mostrar otro contenido por defecto?
+  - podriamos hace que cuando se capture el contenido ocultarlo?
+  - o se deberia usar un if para ocultar el for hasta que tenga contenido?
+
+
+- revisar el plan de optimizacion tiene buenas sugerencias que implementar
 OPTIMIZATION_PLAN.md
 
 - durante el render, que solo se actualicen los attributos cuyas
